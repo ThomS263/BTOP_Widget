@@ -1,0 +1,74 @@
+#!/bin/sh
+set -eu
+
+action="${1:-}"
+settings_file="${2:-${HOME}/Documents/btop-monitor-settings.conf}"
+config_file="${XDG_CONFIG_HOME:-${HOME}/.config}/plasma-org.kde.plasma.desktop-appletsrc"
+plugin_id="thoms263.btop-monitor"
+allowed_keys="updateInterval showBattery showCpu showMemory showNetwork showDisk showPrograms layoutMode chartStyle panelOrder historyLength networkInterface processCount processSort fanSpeedTarget showFanSlider advancedCoolingMode panelOpacity fontScale panelSpacing profile colorScheme showHardware showDisks graphZoom showNetworkDetails privacyMode temperatureWarning uiVersion"
+
+find_applet() {
+    awk -v plugin="$plugin_id" '
+        /^\[Containments\]\[[0-9]+\]\[Applets\]\[[0-9]+\]$/ { section=$0 }
+        $0 == "plugin=" plugin {
+            line=section
+            gsub(/^\[Containments\]\[/, "", line)
+            split(line, parts, /\]\[Applets\]\[/)
+            containment=parts[1]
+            applet=parts[2]
+            sub(/\]$/, "", applet)
+            print containment " " applet
+            exit
+        }
+    ' "$config_file"
+}
+
+is_allowed() {
+    key="$1"
+    for allowed in $allowed_keys; do
+        [ "$key" = "$allowed" ] && return 0
+    done
+    return 1
+}
+
+set -- $(find_applet)
+[ "$#" -eq 2 ] || { echo "btop Monitor applet not found" >&2; exit 1; }
+containment_id="$1"
+applet_id="$2"
+
+case "$action" in
+    export)
+        mkdir -p "$(dirname "$settings_file")"
+        {
+            echo "# btop Monitor settings v1.12"
+            echo "# Only whitelisted widget settings are imported."
+            awk -v target="[Containments][$containment_id][Applets][$applet_id][Configuration][General]" '
+                $0 == target { active=1; next }
+                /^\[/ { active=0 }
+                active && /^[A-Za-z][A-Za-z0-9]*=/ { print }
+            ' "$config_file" | while IFS='=' read -r key value; do
+                if is_allowed "$key"; then printf '%s=%s\n' "$key" "$value"; fi
+            done
+        } > "$settings_file"
+        echo "Exported to $settings_file"
+        ;;
+    import)
+        [ -f "$settings_file" ] || { echo "Settings file not found: $settings_file" >&2; exit 1; }
+        backup_file="${config_file}.btop-backup-$(date +%Y%m%d-%H%M%S)"
+        cp -- "$config_file" "$backup_file"
+        while IFS='=' read -r key value; do
+            case "$key" in ""|'#'*) continue ;; esac
+            is_allowed "$key" || continue
+            case "$value" in *'
+'*|*'\r'*) echo "Invalid multiline value for $key" >&2; exit 1 ;; esac
+            kwriteconfig6 --file plasma-org.kde.plasma.desktop-appletsrc                 --group Containments --group "$containment_id" --group Applets --group "$applet_id"                 --group Configuration --group General --key "$key" "$value"
+        done < "$settings_file"
+        echo "Imported from $settings_file"
+        echo "Backup: $backup_file"
+        ;;
+    *)
+        echo "Usage: $0 export|import [settings-file]" >&2
+        exit 2
+        ;;
+esac
+

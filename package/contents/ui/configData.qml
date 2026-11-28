@@ -66,6 +66,19 @@ Kirigami.FormLayout {
     property var cfg_privacyModeDefault
     property var cfg_temperatureWarningDefault
     property var cfg_uiVersionDefault
+    property string transferStatus: ""
+
+    function transferSettings(action) {
+        const script = Qt.resolvedUrl("tools/settings-transfer").toString().substring(7)
+        settingsTransfer.run("sh '" + script + "' " + action)
+    }
+
+    CommandRunner {
+        id: settingsTransfer
+        onFinished: function(command, exitCode, stdout, stderr) {
+            root.transferStatus = exitCode === 0 ? stdout.trim() : i18n("Transfer failed: %1", stderr.trim())
+        }
+    }
 
     function resetPage() {
         historyLength.currentIndex = 0
@@ -154,6 +167,18 @@ Kirigami.FormLayout {
             Kirigami.FormData.label: i18n("Defaults:")
             text: i18n("Restore data defaults")
             onClicked: root.resetPage()
+        }
+        RowLayout {
+            Kirigami.FormData.label: i18n("Settings file:")
+            Controls.Button { text: i18n("Export"); onClicked: root.transferSettings("export") }
+            Controls.Button { text: i18n("Import"); onClicked: root.transferSettings("import") }
+        }
+        Controls.Label {
+            Kirigami.FormData.label: ""
+            Layout.fillWidth: true
+            text: root.transferStatus || i18n("Uses ~/Documents/btop-monitor-settings.conf. Import creates a backup first.")
+            wrapMode: Text.WordWrap
+            color: Kirigami.Theme.disabledTextColor
         }
         }
     }

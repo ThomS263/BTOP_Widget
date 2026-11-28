@@ -41,9 +41,10 @@ applet configuration when it finishes.
 ## KDE Store package
 
 Version 1.11 adds CPU, GPU and NVMe temperature history lines to the hardware
-panel.
+panel. Version 1.12 adds validated settings export/import with an automatic
+backup before importing.
 
-The `btop-plasma-widget-v1.11.0.plasmoid` archive is generated from the
+The `btop-plasma-widget-v1.12.0.plasmoid` archive is generated from the
 `package/` directory and can be uploaded to the KDE Store under **Plasma 6
 Monitoring**. Build it with:
 
