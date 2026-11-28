@@ -244,7 +244,7 @@ Rectangle {
                 Text {
                     visible: root.advancedCoolingMode
                     Layout.fillWidth: true
-                    text: root.coolingStatus || "PROFILE " + root.platformProfile.toUpperCase()
+                    text: root.coolingStatus || root.coolingLevelLabel + " · ACTIVE " + root.platformProfile.toUpperCase()
                     color: root.coolingStatus.indexOf("FAILED") === 0 ? "#f38ba8" : dashboard.accentColor
                     font.family: "monospace"
                     font.pixelSize: dashboard.fontSize(9)

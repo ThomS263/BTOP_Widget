@@ -49,6 +49,8 @@ PlasmoidItem {
     property string platformProfile: "unknown"
     property string coolingStatus: ""
     property bool coolingCommandRunning: false
+    property bool statsCommandRunning: false
+    property bool processCommandRunning: false
     property double lastCoolingCommandTime: 0
     property string kernelLabel: "--"
     readonly property string fanLabel: {
@@ -95,6 +97,7 @@ PlasmoidItem {
     readonly property bool privacyMode: Plasmoid.configuration.privacyMode
     readonly property int temperatureWarning: Plasmoid.configuration.temperatureWarning
     readonly property int uiVersion: Plasmoid.configuration.uiVersion
+    readonly property string coolingLevelLabel: fanSpeedTarget === 0 ? "AUTO" : fanSpeedTarget < 35 ? "POWER SAVER" : fanSpeedTarget < 70 ? "BALANCED" : "PERFORMANCE"
     readonly property int representationMinimumWidth: uiVersion === 1 ? 390 : 380
     readonly property int representationPreferredWidth: uiVersion === 1 ? 470 : 460
     readonly property int representationMinimumHeight: uiVersion === 1
@@ -273,14 +276,20 @@ PlasmoidItem {
     }
 
     function refresh() {
+        if (statsCommandRunning)
+            return
         const script = Qt.resolvedUrl("tools/system-stats").toString().substring(7)
         const interfaceArg = selectedInterface.replace(/[^A-Za-z0-9_.:-]/g, "")
         const sortArg = processSort === 1 ? "memory" : processSort === 2 ? "name" : "cpu"
+        statsCommandRunning = true
         stats.run("sh '" + script + "' --interface '" + interfaceArg + "' --count " + processCount + " --sort " + sortArg + " --no-process")
     }
 
     function refreshProcesses() {
+        if (processCommandRunning)
+            return
         const sortArg = processSort === 1 ? "-%mem" : processSort === 2 ? "comm" : "-%cpu"
+        processCommandRunning = true
         processStats.run("ps -eo pid=,comm=,%cpu=,%mem= --sort=" + sortArg + " | head -n " + processCount)
     }
 
@@ -364,13 +373,16 @@ PlasmoidItem {
     CommandRunner {
         id: stats
         onFinished: function(command, exitCode, stdout, stderr) {
+            root.statsCommandRunning = false
             if (exitCode === 0) root.parseStats(stdout)
+            else root.connectionStatus = "stats unavailable"
         }
     }
 
     CommandRunner {
         id: processStats
         onFinished: function(command, exitCode, stdout, stderr) {
+            root.processCommandRunning = false
             if (exitCode === 0) root.parseProcesses(stdout)
         }
     }
