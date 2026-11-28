@@ -208,8 +208,8 @@ Rectangle {
             visible: root.showHardware
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignTop
-            Layout.minimumHeight: root.showFanSlider ? 172 : 138
-            Layout.preferredHeight: root.showFanSlider ? 172 : 138
+            Layout.minimumHeight: (root.showFanSlider ? 130 : 96) + (root.showTemperatureGraph ? 58 : 0)
+            Layout.preferredHeight: Layout.minimumHeight
             color: dashboard.panelColor
             border.color: dashboard.panelBorderColor
             border.width: 1
@@ -230,6 +230,7 @@ Rectangle {
                     Text { text: root.fanLabel + "  profile " + root.platformProfile + (root.fanSpeedTarget > 0 ? "  T" + root.fanSpeedTarget + "%" : "  auto"); color: "#a7b3c2"; font.family: "monospace"; elide: Text.ElideRight }
                 Text { text: "VRAM " + (root.vramUsedGiB >= 0 ? root.vramUsedGiB.toFixed(1) + " / " + root.vramTotalGiB.toFixed(1) + " GiB" : "--") + "    kernel " + root.kernelLabel; color: "#a7b3c2"; font.family: "monospace"; elide: Text.ElideRight }
                 LineChart {
+                    visible: root.showTemperatureGraph
                     Layout.fillWidth: true
                     Layout.preferredHeight: 34
                     download: root.cpuTemperatureHistory
@@ -240,6 +241,18 @@ Rectangle {
                     tertiaryColor: "#f9e2af"
                     style: 0
                     zoom: 0
+                }
+                Text {
+                    visible: root.showTemperatureGraph
+                    Layout.fillWidth: true
+                    text: i18n("CPU %1/%2/%3°C  GPU %4/%5/%6°C  NVMe %7/%8/%9°C  min/avg/max",
+                               root.historyMinimum(root.cpuTemperatureHistory), root.historyAverage(root.cpuTemperatureHistory), root.historyMaximum(root.cpuTemperatureHistory),
+                               root.historyMinimum(root.gpuTemperatureHistory), root.historyAverage(root.gpuTemperatureHistory), root.historyMaximum(root.gpuTemperatureHistory),
+                               root.historyMinimum(root.nvmeTemperatureHistory), root.historyAverage(root.nvmeTemperatureHistory), root.historyMaximum(root.nvmeTemperatureHistory))
+                    color: "#a7b3c2"
+                    font.family: "monospace"
+                    font.pixelSize: dashboard.fontSize(8)
+                    elide: Text.ElideRight
                 }
                 RowLayout {
                     visible: root.showFanSlider

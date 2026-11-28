@@ -2,7 +2,9 @@ name: Build Plasma package
 
 on:
   push:
+    branches: [main]
     tags: ['v*']
+  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -18,6 +20,11 @@ jobs:
         run: |
           cmake -B build-store -S . -DPACKAGE_PLASMOID=ON
           cmake --build build-store
+      - name: Validate sources
+        run: |
+          python3 -m json.tool package/metadata.json >/dev/null
+          sh -n package/contents/ui/tools/system-stats
+          sh -n package/contents/ui/tools/settings-transfer
       - name: Validate archive
         run: |
           test -s btop-plasma-widget-v*.plasmoid

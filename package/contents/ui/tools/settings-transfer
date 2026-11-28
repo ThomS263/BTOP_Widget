@@ -5,7 +5,7 @@ action="${1:-}"
 settings_file="${2:-${HOME}/Documents/btop-monitor-settings.conf}"
 config_file="${XDG_CONFIG_HOME:-${HOME}/.config}/plasma-org.kde.plasma.desktop-appletsrc"
 plugin_id="thoms263.btop-monitor"
-allowed_keys="updateInterval showBattery showCpu showMemory showNetwork showDisk showPrograms layoutMode chartStyle panelOrder historyLength networkInterface processCount processSort fanSpeedTarget showFanSlider advancedCoolingMode panelOpacity fontScale panelSpacing profile colorScheme showHardware showDisks graphZoom showNetworkDetails privacyMode temperatureWarning uiVersion"
+allowed_keys="updateInterval showBattery showCpu showMemory showNetwork showDisk showPrograms layoutMode chartStyle panelOrder historyLength networkInterface processCount processSort fanSpeedTarget showFanSlider advancedCoolingMode showTemperatureGraph panelOpacity fontScale panelSpacing profile colorScheme showHardware showDisks graphZoom showNetworkDetails privacyMode temperatureWarning uiVersion"
 
 find_applet() {
     awk -v plugin="$plugin_id" '

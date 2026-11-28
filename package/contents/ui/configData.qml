@@ -15,6 +15,7 @@ Kirigami.FormLayout {
     property alias cfg_fanSpeedTarget: fanSpeedTarget.value
     property alias cfg_showFanSlider: showFanSlider.checked
     property alias cfg_advancedCoolingMode: advancedCoolingMode.checked
+    property alias cfg_showTemperatureGraph: showTemperatureGraph.checked
     property alias cfg_showNetworkDetails: showNetworkDetails.checked
     property var cfg_updateInterval
     property var cfg_showBattery
@@ -39,6 +40,7 @@ Kirigami.FormLayout {
     property var cfg_uiVersion
     property var cfg_showFanSliderDefault
     property var cfg_advancedCoolingModeDefault
+    property var cfg_showTemperatureGraphDefault
     property var cfg_updateIntervalDefault
     property var cfg_showBatteryDefault
     property var cfg_showCpuDefault
@@ -88,6 +90,7 @@ Kirigami.FormLayout {
         fanSpeedTarget.value = 0
         showFanSlider.checked = false
         advancedCoolingMode.checked = false
+        showTemperatureGraph.checked = true
         showNetworkDetails.checked = true
     }
 
@@ -110,6 +113,7 @@ Kirigami.FormLayout {
         Controls.SpinBox { id: processCount; Kirigami.FormData.label: i18n("Processes shown:"); from: 3; to: 10; editable: true }
         Controls.ComboBox { id: processSort; Kirigami.FormData.label: i18n("Sort processes by:"); model: [i18n("CPU"), i18n("Memory"), i18n("Name")] }
         Controls.CheckBox { id: showNetworkDetails; Kirigami.FormData.label: i18n("Network:"); text: i18n("Show interface state, IP and signal") }
+        Controls.CheckBox { id: showTemperatureGraph; Kirigami.FormData.label: i18n("Temperatures:"); text: i18n("Show CPU, GPU and NVMe history") }
 
         Controls.CheckBox {
             id: showFanSlider

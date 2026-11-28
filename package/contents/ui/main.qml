@@ -89,6 +89,7 @@ PlasmoidItem {
     readonly property int fanSpeedTarget: Plasmoid.configuration.fanSpeedTarget
     readonly property bool showFanSlider: Plasmoid.configuration.showFanSlider
     readonly property bool advancedCoolingMode: Plasmoid.configuration.advancedCoolingMode
+    readonly property bool showTemperatureGraph: Plasmoid.configuration.showTemperatureGraph
     readonly property int panelOpacity: Plasmoid.configuration.panelOpacity
     readonly property int fontScale: Plasmoid.configuration.fontScale
     readonly property int panelSpacing: Plasmoid.configuration.panelSpacing
@@ -107,13 +108,13 @@ PlasmoidItem {
             ? 500 + (showFanSlider ? 40 : 0)
             : (layoutMode === 1 ? 700 : 450 + Math.max(0, processCount - 5) * Math.round(14 * fontScale / 100))
               + (showDisks ? 54 + Math.min(disks.length, 6) * 17 : 0)
-              + (showHardware ? 42 : 0)
+              + (showHardware && showTemperatureGraph ? 58 : 0)
               + (showFanSlider ? 40 : 0)
     readonly property int representationPreferredHeight: uiVersion === 1
             ? 540 + (showFanSlider ? 40 : 0)
             : (layoutMode === 1 ? 720 : 500 + Math.max(0, processCount - 5) * Math.round(14 * fontScale / 100))
               + (showDisks ? 54 + Math.min(disks.length, 6) * 17 : 0)
-              + (showHardware ? 42 : 0)
+              + (showHardware && showTemperatureGraph ? 58 : 0)
               + (showFanSlider ? 40 : 0)
 
     Layout.minimumWidth: representationMinimumWidth
@@ -338,6 +339,19 @@ PlasmoidItem {
 
     function temperatureWarningVisible() {
         return gpuTemperature >= temperatureWarning || cpuTemperature >= temperatureWarning || nvmeTemperature >= temperatureWarning
+    }
+
+    function historyMinimum(values) {
+        return values.length > 0 ? Math.min.apply(null, values).toFixed(0) : "--"
+    }
+
+    function historyMaximum(values) {
+        return values.length > 0 ? Math.max.apply(null, values).toFixed(0) : "--"
+    }
+
+    function historyAverage(values) {
+        if (values.length === 0) return "--"
+        return (values.reduce(function(sum, value) { return sum + value }, 0) / values.length).toFixed(0)
     }
 
     function processSummary() {
