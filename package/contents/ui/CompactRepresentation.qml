@@ -208,8 +208,8 @@ Rectangle {
             visible: root.showHardware
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignTop
-            Layout.minimumHeight: root.showFanSlider ? 130 : 96
-            Layout.preferredHeight: root.showFanSlider ? 130 : 96
+            Layout.minimumHeight: root.showFanSlider ? 172 : 138
+            Layout.preferredHeight: root.showFanSlider ? 172 : 138
             color: dashboard.panelColor
             border.color: dashboard.panelBorderColor
             border.width: 1
@@ -229,6 +229,18 @@ Rectangle {
                 }
                     Text { text: root.fanLabel + "  profile " + root.platformProfile + (root.fanSpeedTarget > 0 ? "  T" + root.fanSpeedTarget + "%" : "  auto"); color: "#a7b3c2"; font.family: "monospace"; elide: Text.ElideRight }
                 Text { text: "VRAM " + (root.vramUsedGiB >= 0 ? root.vramUsedGiB.toFixed(1) + " / " + root.vramTotalGiB.toFixed(1) + " GiB" : "--") + "    kernel " + root.kernelLabel; color: "#a7b3c2"; font.family: "monospace"; elide: Text.ElideRight }
+                LineChart {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 34
+                    download: root.cpuTemperatureHistory
+                    upload: root.gpuTemperatureHistory
+                    tertiary: root.nvmeTemperatureHistory
+                    downloadColor: "#89b4fa"
+                    uploadColor: "#f38ba8"
+                    tertiaryColor: "#f9e2af"
+                    style: 0
+                    zoom: 0
+                }
                 RowLayout {
                     visible: root.showFanSlider
                     Layout.fillWidth: true

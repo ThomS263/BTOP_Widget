@@ -68,6 +68,9 @@ PlasmoidItem {
     property var cpuHistory: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     property var rxHistory: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     property var txHistory: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    property var cpuTemperatureHistory: []
+    property var gpuTemperatureHistory: []
+    property var nvmeTemperatureHistory: []
     property var processes: []
     readonly property bool showBattery: Plasmoid.configuration.showBattery
     readonly property bool showCpu: Plasmoid.configuration.showCpu
@@ -104,11 +107,13 @@ PlasmoidItem {
             ? 500 + (showFanSlider ? 40 : 0)
             : (layoutMode === 1 ? 700 : 450 + Math.max(0, processCount - 5) * Math.round(14 * fontScale / 100))
               + (showDisks ? 54 + Math.min(disks.length, 6) * 17 : 0)
+              + (showHardware ? 42 : 0)
               + (showFanSlider ? 40 : 0)
     readonly property int representationPreferredHeight: uiVersion === 1
             ? 540 + (showFanSlider ? 40 : 0)
             : (layoutMode === 1 ? 720 : 500 + Math.max(0, processCount - 5) * Math.round(14 * fontScale / 100))
               + (showDisks ? 54 + Math.min(disks.length, 6) * 17 : 0)
+              + (showHardware ? 42 : 0)
               + (showFanSlider ? 40 : 0)
 
     Layout.minimumWidth: representationMinimumWidth
@@ -256,6 +261,9 @@ PlasmoidItem {
         }
         networkInterfaces = parsedNetworks
         disks = parsedDisks
+        if (cpuTemperature >= 0) cpuTemperatureHistory = appendHistory(cpuTemperatureHistory, cpuTemperature)
+        if (gpuTemperature >= 0) gpuTemperatureHistory = appendHistory(gpuTemperatureHistory, gpuTemperature)
+        if (nvmeTemperature >= 0) nvmeTemperatureHistory = appendHistory(nvmeTemperatureHistory, nvmeTemperature)
         const processMarker = lines.indexOf("PROC")
         if (processMarker >= 0 && processMarker + 1 < lines.length) {
             const processRows = []

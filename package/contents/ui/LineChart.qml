@@ -4,13 +4,16 @@ Canvas {
     id: chart
     property var download: []
     property var upload: []
+    property var tertiary: []
     property color downloadColor: "#89dceb"
     property color uploadColor: "#f5c2e7"
+    property color tertiaryColor: "#f9e2af"
     property int style: 0
     property int zoom: 0
 
     onDownloadChanged: requestPaint()
     onUploadChanged: requestPaint()
+    onTertiaryChanged: requestPaint()
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
     onStyleChanged: requestPaint()
@@ -29,9 +32,10 @@ Canvas {
         }
 
         const zoomFactor = zoom === 1 ? 2 : zoom === 2 ? 4 : 1
-        const maxValue = Math.max(1, ...download, ...upload) / zoomFactor
+        const maxValue = Math.max(1, ...download, ...upload, ...tertiary) / zoomFactor
         drawSeries(ctx, download, downloadColor, maxValue)
         drawSeries(ctx, upload, uploadColor, maxValue)
+        drawSeries(ctx, tertiary, tertiaryColor, maxValue)
     }
 
     function drawSeries(ctx, values, color, maxValue) {
