@@ -30,6 +30,7 @@ Kirigami.FormLayout {
     property var cfg_processSort
     property var cfg_fanSpeedTarget
     property var cfg_showFanSlider
+    property var cfg_advancedCoolingMode
     property var cfg_panelOpacity
     property var cfg_fontScale
     property var cfg_panelSpacing
@@ -52,6 +53,7 @@ Kirigami.FormLayout {
     property var cfg_processSortDefault
     property var cfg_fanSpeedTargetDefault
     property var cfg_showFanSliderDefault
+    property var cfg_advancedCoolingModeDefault
     property var cfg_panelOpacityDefault
     property var cfg_fontScaleDefault
     property var cfg_panelSpacingDefault

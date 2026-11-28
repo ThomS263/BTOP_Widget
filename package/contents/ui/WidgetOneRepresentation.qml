@@ -111,6 +111,7 @@ Rectangle {
                     Controls.Slider { Layout.fillWidth: true; from: 0; to: 100; stepSize: 5; value: root.fanSpeedTarget; onMoved: root.setFanTarget(value) }
                     Text { text: root.fanSpeedTarget === 0 ? "AUTO" : root.fanSpeedTarget + "%"; color: classic.textColor; font.family: "monospace" }
                 }
+                Text { visible: root.advancedCoolingMode; Layout.fillWidth: true; text: root.coolingStatus || "PROFILE " + root.platformProfile.toUpperCase(); color: root.coolingStatus.indexOf("FAILED") === 0 ? "#f38ba8" : classic.accentColor; font.family: "monospace"; elide: Text.ElideRight }
             }
         }
 

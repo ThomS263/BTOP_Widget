@@ -14,6 +14,7 @@ Kirigami.FormLayout {
     property alias cfg_processSort: processSort.currentIndex
     property alias cfg_fanSpeedTarget: fanSpeedTarget.value
     property alias cfg_showFanSlider: showFanSlider.checked
+    property alias cfg_advancedCoolingMode: advancedCoolingMode.checked
     property alias cfg_showNetworkDetails: showNetworkDetails.checked
     property var cfg_updateInterval
     property var cfg_showBattery
@@ -37,6 +38,7 @@ Kirigami.FormLayout {
     property var cfg_temperatureWarning
     property var cfg_uiVersion
     property var cfg_showFanSliderDefault
+    property var cfg_advancedCoolingModeDefault
     property var cfg_updateIntervalDefault
     property var cfg_showBatteryDefault
     property var cfg_showCpuDefault
@@ -72,6 +74,7 @@ Kirigami.FormLayout {
         processSort.currentIndex = 0
         fanSpeedTarget.value = 0
         showFanSlider.checked = false
+        advancedCoolingMode.checked = false
         showNetworkDetails.checked = true
     }
 
@@ -117,15 +120,32 @@ Kirigami.FormLayout {
             visible: showFanSlider.checked
             Kirigami.FormData.label: ""
             text: fanSpeedTarget.value === 0
-                  ? i18n("Automatic / monitoring only")
-                  : i18n("Display hint: %1% (no hardware control is performed)", fanSpeedTarget.value)
+                  ? i18n("Automatic / no profile change")
+                  : advancedCoolingMode.checked
+                    ? i18n("%1% maps to a firmware cooling profile", fanSpeedTarget.value)
+                    : i18n("Display hint: %1% (no hardware control is performed)", fanSpeedTarget.value)
             color: Kirigami.Theme.disabledTextColor
+            wrapMode: Text.WordWrap
+        }
+
+        Controls.CheckBox {
+            id: advancedCoolingMode
+            visible: showFanSlider.checked
+            Kirigami.FormData.label: i18n("Advanced cooling:")
+            text: i18n("Allow slider to change firmware performance profiles")
+        }
+
+        Controls.Label {
+            visible: showFanSlider.checked && advancedCoolingMode.checked
+            Kirigami.FormData.label: ""
+            text: i18n("0%: no change · 5–30%: power saver · 35–65%: balanced · 70–100%: performance. High temperature forces performance mode.")
+            color: Kirigami.Theme.negativeTextColor
             wrapMode: Text.WordWrap
         }
 
         Controls.Label {
             Kirigami.FormData.label: ""
-            text: i18n("Empty interface combines active links. The fan slider is a safe target display and does not write unknown PWM hardware files.")
+            text: i18n("Empty interface combines active links. Advanced cooling uses powerprofilesctl only; it never writes unknown PWM or embedded-controller files.")
             color: Kirigami.Theme.disabledTextColor
             wrapMode: Text.WordWrap
         }

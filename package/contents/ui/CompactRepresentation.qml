@@ -241,6 +241,15 @@ Rectangle {
                     }
                     Text { text: root.fanSpeedTarget === 0 ? "AUTO" : root.fanSpeedTarget + "%"; color: "#cdd6f4"; font.family: "monospace"; Layout.preferredWidth: 42 }
                 }
+                Text {
+                    visible: root.advancedCoolingMode
+                    Layout.fillWidth: true
+                    text: root.coolingStatus || "PROFILE " + root.platformProfile.toUpperCase()
+                    color: root.coolingStatus.indexOf("FAILED") === 0 ? "#f38ba8" : dashboard.accentColor
+                    font.family: "monospace"
+                    font.pixelSize: dashboard.fontSize(9)
+                    elide: Text.ElideRight
+                }
             }
         }
 

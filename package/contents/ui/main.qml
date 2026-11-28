@@ -47,6 +47,9 @@ PlasmoidItem {
     property real fanRpm: -1
     property real fanRpm2: -1
     property string platformProfile: "unknown"
+    property string coolingStatus: ""
+    property bool coolingCommandRunning: false
+    property double lastCoolingCommandTime: 0
     property string kernelLabel: "--"
     readonly property string fanLabel: {
         var fans = []
@@ -80,6 +83,7 @@ PlasmoidItem {
     readonly property int processSort: Plasmoid.configuration.processSort
     readonly property int fanSpeedTarget: Plasmoid.configuration.fanSpeedTarget
     readonly property bool showFanSlider: Plasmoid.configuration.showFanSlider
+    readonly property bool advancedCoolingMode: Plasmoid.configuration.advancedCoolingMode
     readonly property int panelOpacity: Plasmoid.configuration.panelOpacity
     readonly property int fontScale: Plasmoid.configuration.fontScale
     readonly property int panelSpacing: Plasmoid.configuration.panelSpacing
@@ -121,7 +125,22 @@ PlasmoidItem {
     Component { id: classicRepresentation; WidgetOneRepresentation {} }
 
     function setFanTarget(value) {
-        Plasmoid.configuration.fanSpeedTarget = Math.max(0, Math.min(100, Math.round(value / 5) * 5))
+        const target = Math.max(0, Math.min(100, Math.round(value / 5) * 5))
+        Plasmoid.configuration.fanSpeedTarget = target
+        if (advancedCoolingMode && target > 0)
+            applyCoolingProfile(target < 35 ? "power-saver" : target < 70 ? "balanced" : "performance", false)
+    }
+
+    function applyCoolingProfile(profileName, emergency) {
+        if (!advancedCoolingMode || coolingCommandRunning)
+            return
+        const now = Date.now()
+        if (!emergency && now - lastCoolingCommandTime < 750)
+            return
+        coolingCommandRunning = true
+        lastCoolingCommandTime = now
+        coolingStatus = emergency ? "SAFETY → PERFORMANCE" : "APPLYING " + profileName.toUpperCase()
+        coolingRunner.run("powerprofilesctl set " + profileName)
     }
 
     function panelRow(panel) {
@@ -247,6 +266,10 @@ PlasmoidItem {
         memoryLabel = Math.round(memoryUsage) + "%"
         loadLabel = loadAverage.toFixed(2)
         uptimeLabel = formatUptime(uptimeSeconds)
+        if (advancedCoolingMode && temperatureWarningVisible()
+                && platformProfile !== "performance"
+                && Date.now() - lastCoolingCommandTime > 10000)
+            applyCoolingProfile("performance", true)
     }
 
     function refresh() {
@@ -360,6 +383,17 @@ PlasmoidItem {
     }
 
     CommandRunner { id: processAction }
+
+    CommandRunner {
+        id: coolingRunner
+        onFinished: function(command, exitCode, stdout, stderr) {
+            root.coolingCommandRunning = false
+            root.coolingStatus = exitCode === 0
+                    ? "ACTIVE " + command.substring(command.lastIndexOf(" ") + 1).toUpperCase()
+                    : "FAILED: " + (stderr.trim() || "profile unavailable")
+            root.refresh()
+        }
+    }
 
     Timer {
         interval: Math.max(250, Plasmoid.configuration.updateInterval)
