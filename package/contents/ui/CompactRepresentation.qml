@@ -31,8 +31,8 @@ Rectangle {
     Layout.preferredWidth: root.representationPreferredWidth
     Layout.minimumHeight: root.representationMinimumHeight
     Layout.preferredHeight: root.representationPreferredHeight
-    width: Layout.preferredWidth
-    height: Layout.preferredHeight
+    implicitWidth: Layout.preferredWidth
+    implicitHeight: Layout.preferredHeight
 
     ColumnLayout {
         anchors.fill: parent

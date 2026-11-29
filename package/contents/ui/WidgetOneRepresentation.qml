@@ -15,8 +15,8 @@ Rectangle {
     Layout.preferredWidth: root.representationPreferredWidth
     Layout.minimumHeight: root.representationMinimumHeight
     Layout.preferredHeight: root.representationPreferredHeight
-    width: Layout.preferredWidth
-    height: Layout.preferredHeight
+    implicitWidth: Layout.preferredWidth
+    implicitHeight: Layout.preferredHeight
 
     function size(value) { return Math.round(value * root.fontScale / 100) }
 
